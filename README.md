@@ -105,8 +105,6 @@ The real issue isn't how far people travel. It's whether they have energy left w
 ├── Human_Resources.csv              # Original dataset
 ├── Human_Resources - Cleaned.csv    # Cleaned dataset for analysis
 ├── Diagnostic_Analysis_Final.sql    # Main analysis queries (corrected)
-├── EDA_SQL_Queries.sql             # Exploratory data analysis
-├── Data_Cleaning_Guide_Excel.md    # Step-by-step cleaning instructions
 ├── Data_Quality_Assessment_Summary.md
 └── README.md                        # This file
 ```
@@ -226,3 +224,4 @@ Portfolio Project - HR Analytics / Employee Attrition Analysis
 ## License
 
 This project uses the IBM HR Analytics Employee Attrition dataset, available under CC BY 4.0.
+
