@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Attrition Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #0d0d20;
+            --bg-card: #111128;
+            --bg-card-hover: #151535;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8d0;
+            --text-muted: #6b6b8a;
+            --accent: #00a8ff;
+            --accent-light: #4dc3ff;
+            --accent-dark: #0077b3;
+            --border-color: #1a1a3a;
+            --border-light: #252550;
+            --success: #00d97e;
+            --warning: #f5a623;
+            --danger: #ff4757;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .header-label {
+            font-size: 0.875rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .header h1 span {
+            color: var(--accent);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .header-stat {
+            text-align: center;
+        }
+
+        .header-stat .value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 2rem;
+            margin-top: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .section-header h2 span {
+            color: var(--accent);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        /* KPI Grid - Redesigned */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0, 168, 255, 0.1);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-card.critical .kpi-value { color: var(--danger); }
+        .kpi-card.warning .kpi-value { color: var(--warning); }
+        .kpi-card.success .kpi-value { color: var(--success); }
+        .kpi-card.info .kpi-value { color: var(--accent); }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Insight Cards - Redesigned */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .insight-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .insight-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .insight-number {
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .insight-card h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .insight-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .insight-stat {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .insight-stat .number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+        }
+
+        .insight-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Chart Grid */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .chart-card.full-width {
+            grid-column: span 2;
+        }
+
+        .chart-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-card .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-container.tall {
+            height: 400px;
+        }
+
+        /* Data Table */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .table-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--bg-secondary);
+        }
+
+        th:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        th:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        td {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--bg-card-hover);
+        }
+
+        .rate-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .rate-badge.critical {
+            background: rgba(255, 71, 87, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .rate-badge.high {
+            background: rgba(245, 166, 35, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 166, 35, 0.3);
+        }
+
+        .rate-badge.medium {
+            background: rgba(0, 168, 255, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(0, 168, 255, 0.3);
+        }
+
+        .rate-badge.low {
+            background: rgba(0, 217, 126, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 217, 126, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-card.full-width {
+                grid-column: span 1;
+            }
+            .insight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: 1.5rem 1rem;
+            }
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            .header-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-value {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-label">HR Analytics Project</div>
+            <h1>Attrition <span>Analytics</span></h1>
+            <p>Diagnostic analysis identifying root causes of employee turnover and high-risk segments for targeted retention strategies.</p>
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="value">1,468</div>
+                    <div class="label">Employees Analyzed</div>
+                </div>
+                <div class="header-stat">
+                    <div class="value">16.1%</div>
+                    <div class="label">Overall Attrition</div>
+                </div>
+                <div class="header-stat">
+                    <div class="value">237</div>
+                    <div class="label">Left Company</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card critical">
+                <div class="kpi-label">Highest Risk</div>
+                <div class="kpi-value">57.5%</div>
+                <div class="kpi-subtitle">Young + Low Income + Overtime</div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-label">Overtime Impact</div>
+                <div class="kpi-value">3x</div>
+                <div class="kpi-subtitle">Higher attrition vs no overtime</div>
+            </div>
+            <div class="kpi-card info">
+                <div class="kpi-label">Low Hike Risk</div>
+                <div class="kpi-value">15.8%</div>
+                <div class="kpi-subtitle">vs 5% for high hikes</div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-label">Lowest Risk</div>
+                <div class="kpi-value">6.4%</div>
+                <div class="kpi-subtitle">Mature + High Income + No OT</div>
+            </div>
+        </div>
+
+        <!-- Key Findings -->
+        <div class="section-header">
+            <h2>Key <span>Findings</span></h2>
+            <p>Critical insights discovered through diagnostic analysis</p>
+        </div>
+        <div class="insight-grid">
+            <div class="insight-card">
+                <div class="insight-number">01</div>
+                <h4>Overtime is the Multiplier</h4>
+                <p>Overtime doesn't just add risk—it multiplies every other factor. Young employees with overtime leave at 45.6% vs 15% without.</p>
+                <div class="insight-stat">
+                    <span class="number">45.6%</span>
+                    <span class="label">Young + Overtime attrition</span>
+                </div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-number">02</div>
+                <h4>Hikes Beat Promotions</h4>
+                <p>A promotion with a low raise doesn't retain people. High hikes (18%+) have 3x lower attrition than low hikes (≤12%).</p>
+                <div class="insight-stat">
+                    <span class="number">3x</span>
+                    <span class="label">Difference in attrition rate</span>
+                </div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-number">03</div>
+                <h4>No Overtime = Low Risk</h4>
+                <p>Remove overtime and attrition drops to 6-15% across all demographics. Distance, age, income matter less without overwork.</p>
+                <div class="insight-stat">
+                    <span class="number">6.4%</span>
+                    <span class="label">Best case attrition</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="section-header">
+            <h2>Overtime <span>Impact</span></h2>
+            <p>How overtime affects attrition across demographics</p>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Attrition by Age Group & Overtime</h3>
+                <div class="subtitle">Overtime impact differs dramatically by age</div>
+                <div class="chart-container">
+                    <canvas id="ageOvertimeChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Multi-Factor Breakdown</h3>
+                <div class="subtitle">Age + Income + Overtime combinations</div>
+                <div class="chart-container">
+                    <canvas id="multiFactorChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="section-header">
+            <h2>Compensation <span>Analysis</span></h2>
+            <p>Impact of salary hikes and pay equity on retention</p>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Salary Hike vs Attrition</h3>
+                <div class="subtitle">For recently promoted employees</div>
+                <div class="chart-container">
+                    <canvas id="hikeChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Pay Equity Impact</h3>
+                <div class="subtitle">Position relative to peers at same level</div>
+                <div class="chart-container">
+                    <canvas id="payEquityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="section-header">
+            <h2>Work <span>Environment</span></h2>
+            <p>Manager relationships, satisfaction, and commute factors</p>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Manager Relationship & Job Satisfaction</h3>
+                <div class="subtitle">Combined effect on attrition</div>
+                <div class="chart-container">
+                    <canvas id="managerChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Distance + WLB + Overtime</h3>
+                <div class="subtitle">Commute matters less than overtime</div>
+                <div class="chart-container tall">
+                    <canvas id="distanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="section-header">
+            <h2>Risk <span>Matrix</span></h2>
+            <p>Complete breakdown of all factor combinations</p>
+        </div>
+        <div class="table-card">
+            <h3>All Factor Combinations Ranked by Attrition Rate</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Age Group</th>
+                        <th>Income Level</th>
+                        <th>Overtime</th>
+                        <th>Employees</th>
+                        <th>Left</th>
+                        <th>Attrition Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Young</td>
+                        <td>Low Income</td>
+                        <td>Yes</td>
+                        <td>80</td>
+                        <td>46</td>
+                        <td><span class="rate-badge critical">57.50%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mature</td>
+                        <td>Low Income</td>
+                        <td>Yes</td>
+                        <td>123</td>
+                        <td>42</td>
+                        <td><span class="rate-badge critical">34.15%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Young</td>
+                        <td>High Income</td>
+                        <td>Yes</td>
+                        <td>13</td>
+                        <td>4</td>
+                        <td><span class="rate-badge high">30.77%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Young</td>
+                        <td>Low Income</td>
+                        <td>No</td>
+                        <td>191</td>
+                        <td>36</td>
+                        <td><span class="rate-badge medium">18.85%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mature</td>
+                        <td>High Income</td>
+                        <td>Yes</td>
+                        <td>198</td>
+                        <td>35</td>
+                        <td><span class="rate-badge medium">17.68%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Young</td>
+                        <td>High Income</td>
+                        <td>No</td>
+                        <td>41</td>
+                        <td>5</td>
+                        <td><span class="rate-badge low">12.20%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mature</td>
+                        <td>Low Income</td>
+                        <td>No</td>
+                        <td>353</td>
+                        <td>39</td>
+                        <td><span class="rate-badge low">11.05%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mature</td>
+                        <td>High Income</td>
+                        <td>No</td>
+                        <td>469</td>
+                        <td>30</td>
+                        <td><span class="rate-badge low">6.40%</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Promotion Analysis -->
+        <div class="section-header">
+            <h2>Promotion <span>Status</span></h2>
+            <p>Corrected analysis: YearsSinceLastPromotion = 0 means "Never Promoted"</p>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card full-width">
+                <h3>Never Promoted vs Has Been Promoted</h3>
+                <div class="subtitle">Comparison of tenure, income, and attrition by promotion history</div>
+                <div class="chart-container">
+                    <canvas id="promotionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 <a href="https://glorthur.github.io">Gloria Arthur</a> | HR Attrition Analytics Dashboard</p>
+        </footer>
+    </div>
+
+    <script>
+        // Chart.js defaults - matching portfolio colors
+        Chart.defaults.color = '#b8b8d0';
+        Chart.defaults.borderColor = '#1a1a3a';
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+
+        // Consistent color palette
+        const colors = {
+            primary: '#00a8ff',
+            primaryLight: '#4dc3ff',
+            primaryDark: '#0077b3',
+            success: '#00d97e',
+            warning: '#f5a623',
+            danger: '#ff4757',
+            muted: '#6b6b8a'
+        };
+
+        // 1. Age + Overtime Chart
+        new Chart(document.getElementById('ageOvertimeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Young + Overtime', 'Mature + Overtime', 'Young + No OT', 'Mature + No OT'],
+                datasets: [{
+                    label: 'Attrition Rate %',
+                    data: [45.61, 20.16, 15.03, 6.61],
+                    backgroundColor: [
+                        colors.danger,
+                        colors.warning,
+                        colors.primary,
+                        colors.success
+                    ],
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1,
+                        titleColor: '#fff',
+                        bodyColor: '#b8b8d0',
+                        padding: 12,
+                        callbacks: {
+                            label: (ctx) => `Attrition: ${ctx.raw}%`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 60,
+                        ticks: { callback: (v) => v + '%' },
+                        grid: { color: '#1a1a3a' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 2. Multi-Factor Chart
+        new Chart(document.getElementById('multiFactorChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Young Low + OT', 'Mat Low + OT', 'Young High + OT', 'Young Low', 'Mat High + OT', 'Young High', 'Mat Low', 'Mat High'],
+                datasets: [{
+                    label: 'Attrition Rate %',
+                    data: [57.50, 34.15, 30.77, 18.85, 17.68, 12.20, 11.05, 6.40],
+                    backgroundColor: colors.primary,
+                    borderRadius: 4,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: (ctx) => `Attrition: ${ctx.raw}%`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 70,
+                        ticks: { callback: (v) => v + '%' },
+                        grid: { color: '#1a1a3a' }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 3. Salary Hike Chart
+        new Chart(document.getElementById('hikeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Low Hike (≤12%)', 'Medium Hike (13-17%)', 'High Hike (18%+)'],
+                datasets: [{
+                    data: [15.79, 11.86, 5.05],
+                    backgroundColor: [colors.danger, colors.warning, colors.success],
+                    borderWidth: 0,
+                    spacing: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { 
+                            padding: 20, 
+                            usePointStyle: true,
+                            color: '#b8b8d0'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: (ctx) => `${ctx.label}: ${ctx.raw}% attrition`
+                        }
+                    }
+                }
+            }
+        });
+
+        // 4. Pay Equity Chart
+        new Chart(document.getElementById('payEquityChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Below Peers (>15%)', 'Slightly Below', 'At or Above'],
+                datasets: [{
+                    label: 'Attrition Rate %',
+                    data: [14.00, 12.73, 8.89],
+                    backgroundColor: [colors.danger, colors.warning, colors.success],
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: { callback: (v) => v + '%' },
+                        grid: { color: '#1a1a3a' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 5. Manager + Satisfaction Chart
+        new Chart(document.getElementById('managerChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Poor Mgr + Low Sat', 'Good Mgr + Low Sat', 'Good Mgr + High Sat', 'Poor Mgr + High Sat'],
+                datasets: [{
+                    label: 'Attrition Rate %',
+                    data: [24.55, 16.67, 14.18, 13.45],
+                    backgroundColor: colors.primary,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 30,
+                        ticks: { callback: (v) => v + '%' },
+                        grid: { color: '#1a1a3a' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 6. Distance + WLB Chart
+        new Chart(document.getElementById('distanceChart'), {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Mod + OT + Poor WLB',
+                    'Far + OT + Poor WLB', 
+                    'Far + OT + Good WLB',
+                    'Near + OT + Good WLB',
+                    'Mod + OT + Good WLB',
+                    'Near + OT + Poor WLB',
+                    'Far + No OT + Poor WLB',
+                    'Mod + No OT + Poor WLB',
+                    'Near + No OT + Poor WLB',
+                    'Far + No OT + Good WLB',
+                    'Mod + No OT + Good WLB',
+                    'Near + No OT + Good WLB'
+                ],
+                datasets: [{
+                    label: 'Attrition Rate %',
+                    data: [50.00, 45.45, 41.03, 27.75, 26.92, 25.64, 18.92, 15.28, 12.17, 11.32, 9.93, 8.42],
+                    backgroundColor: colors.primary,
+                    borderRadius: 3,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 60,
+                        ticks: { callback: (v) => v + '%' },
+                        grid: { color: '#1a1a3a' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 7. Promotion Chart
+        new Chart(document.getElementById('promotionChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Has Been Promoted', 'Never Promoted'],
+                datasets: [
+                    {
+                        label: 'Attrition Rate %',
+                        data: [12.45, 10.96],
+                        backgroundColor: colors.primary,
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    },
+                    {
+                        label: 'Avg Tenure (years)',
+                        data: [9.8, 6.5],
+                        backgroundColor: colors.primaryLight,
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    },
+                    {
+                        label: 'Avg Income ($000s)',
+                        data: [7.55, 5.98],
+                        backgroundColor: colors.primaryDark,
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { 
+                            usePointStyle: true, 
+                            padding: 20,
+                            color: '#b8b8d0'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#111128',
+                        borderColor: '#1a1a3a',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a3a' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
